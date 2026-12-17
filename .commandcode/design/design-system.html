@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BillAI Design System — Service Ledger</title>
+    <link rel="stylesheet" href="../../frontend/src/index.css" />
+    <style>
+      body.ds-body {
+        margin: 0;
+        padding: 48px 24px 64px;
+        background: #000;
+        color: #fafafa;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .ds-mono {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      }
+
+      .ds-wrap {
+        width: min(1120px, 92vw);
+        margin: 0 auto;
+      }
+
+      .ds-section {
+        position: relative;
+        border: 1px solid #222226;
+        background: #0a0a0b;
+        padding: 32px;
+        margin-bottom: 48px;
+      }
+
+      .ds-corner {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 1px solid #222226;
+        background: #000;
+        z-index: 2;
+      }
+
+      .ds-corner.tl {
+        top: -10px;
+        left: -10px;
+      }
+
+      .ds-corner.tr {
+        top: -10px;
+        right: -10px;
+      }
+
+      .ds-label {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: #666;
+        margin-bottom: 24px;
+      }
+
+      .ds-head-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .ds-title {
+        margin: 0;
+        font-size: clamp(40px, 6vw, 60px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+      }
+
+      .ds-subtitle {
+        margin-top: 12px;
+        color: #a1a1aa;
+        font-size: 15px;
+      }
+
+      .ds-meta {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 12px;
+        color: #666;
+        text-align: right;
+        line-height: 1.8;
+      }
+
+      .ds-swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ds-swatch-chip {
+        height: 76px;
+        border: 1px solid #222226;
+      }
+
+      .ds-swatch-name {
+        margin-top: 8px;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 11px;
+        color: #fafafa;
+        word-break: break-all;
+      }
+
+      .ds-swatch-role {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #71717a;
+        line-height: 1.4;
+      }
+
+      .ds-pair-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ds-pair {
+        padding: 16px;
+        border: 1px solid #222226;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .ds-pair .ds-mono {
+        display: block;
+        margin-top: 8px;
+        font-size: 10px;
+        opacity: 0.75;
+      }
+
+      .ds-paper-stage {
+        padding: 32px;
+        background: var(--color-paper);
+        color: var(--color-ink);
+        border: 1px solid #222226;
+        font-family: var(--font-sans);
+      }
+
+      .ds-stage-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .ds-type-row {
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--color-rule);
+      }
+
+      .ds-type-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .ds-type-note {
+        margin-top: 6px;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--color-ink-faint);
+      }
+
+      .ds-space-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+
+      .ds-space-bar {
+        height: 12px;
+        background: #fafafa;
+      }
+
+      .ds-space-token {
+        width: 112px;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 11px;
+        color: #a1a1aa;
+      }
+
+      .ds-radius-row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .ds-radius-sample {
+        width: 96px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+        background: var(--color-sheet);
+        border: 1px solid var(--color-rule-strong);
+        color: var(--color-ink);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+      }
+
+      .ds-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .ds-col {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .ds-motion-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ds-motion-card {
+        padding: 16px;
+        border: 1px solid #222226;
+        font-size: 12px;
+        color: #a1a1aa;
+        line-height: 1.55;
+      }
+
+      .ds-motion-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-weight: 500;
+        color: #fafafa;
+      }
+
+      .ds-footer {
+        text-align: center;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: #444;
+        padding-top: 16px;
+      }
+
+      .ds-rule-sample {
+        border: 0;
+        border-top: 1px solid var(--color-rule);
+        margin: 16px 0;
+      }
+
+      .ds-strong-rule {
+        border-top-color: var(--color-rule-strong);
+      }
+
+      @media (max-width: 900px) {
+        .ds-swatch-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .ds-pair-grid,
+        .ds-motion-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        body.ds-body {
+          padding: 24px 12px 40px;
+        }
+
+        .ds-section {
+          padding: 20px;
+        }
+
+        .ds-swatch-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ds-pair-grid,
+        .ds-motion-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .ds-paper-stage {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="ds-body">
+    <div class="ds-wrap">
+      <header class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-head-row">
+          <div>
+            <div class="ds-label">// DESIGN SYSTEM</div>
+            <h1 class="ds-title">BillAI</h1>
+            <p class="ds-subtitle">Service Ledger — warm paper, bottle-green ink, vermilion stamp.</p>
+          </div>
+          <div class="ds-meta">
+            COMMANDCODE PREVIEW<br />
+            PRODUCT REGISTER · 2026-12-17
+          </div>
+        </div>
+      </header>
+
+      <section class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-label">// COLOR PALETTE</div>
+        <div class="ds-swatch-grid">
+          <div><div class="ds-swatch-chip" style="background: var(--color-paper)"></div><div class="ds-swatch-name">--color-paper</div><div class="ds-swatch-role">Canvas, page background</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-sheet)"></div><div class="ds-swatch-name">--color-sheet</div><div class="ds-swatch-role">Sheets, inputs, secondary buttons</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-paper-deep)"></div><div class="ds-swatch-name">--color-paper-deep</div><div class="ds-swatch-role">Quiet fill, skeleton blocks</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-ink)"></div><div class="ds-swatch-name">--color-ink</div><div class="ds-swatch-role">Primary text and figures</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-ink-soft)"></div><div class="ds-swatch-name">--color-ink-soft</div><div class="ds-swatch-role">Secondary text and labels</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-ink-faint)"></div><div class="ds-swatch-name">--color-ink-faint</div><div class="ds-swatch-role">Tertiary metadata, placeholders</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-rail)"></div><div class="ds-swatch-name">--color-rail</div><div class="ds-swatch-role">Sidebar and mobile chrome</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-rail-raised)"></div><div class="ds-swatch-name">--color-rail-raised</div><div class="ds-swatch-role">Inactive nav hover fill</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-rail-rule)"></div><div class="ds-swatch-name">--color-rail-rule</div><div class="ds-swatch-role">Rail dividers</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-cream)"></div><div class="ds-swatch-name">--color-cream</div><div class="ds-swatch-role">Text on rail</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-cream-muted)"></div><div class="ds-swatch-name">--color-cream-muted</div><div class="ds-swatch-role">Muted rail text</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-rule)"></div><div class="ds-swatch-name">--color-rule</div><div class="ds-swatch-role">Hairline dividers</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-rule-strong)"></div><div class="ds-swatch-name">--color-rule-strong</div><div class="ds-swatch-role">Structural rules, control borders</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-accent)"></div><div class="ds-swatch-name">--color-accent</div><div class="ds-swatch-role">Primary action, active signals</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-accent-hover)"></div><div class="ds-swatch-name">--color-accent-hover</div><div class="ds-swatch-role">Primary hover</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-on-accent)"></div><div class="ds-swatch-name">--color-on-accent</div><div class="ds-swatch-role">Text on accent</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-leaf)"></div><div class="ds-swatch-name">--color-leaf</div><div class="ds-swatch-role">Upward trend</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-crimson)"></div><div class="ds-swatch-name">--color-crimson</div><div class="ds-swatch-role">Downward trend, error text</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-error-bg)"></div><div class="ds-swatch-name">--color-error-bg</div><div class="ds-swatch-role">Error surface</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-error-rule)"></div><div class="ds-swatch-name">--color-error-rule</div><div class="ds-swatch-role">Error border</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-focus)"></div><div class="ds-swatch-name">--color-focus</div><div class="ds-swatch-role">Focus ring on light surfaces</div></div>
+          <div><div class="ds-swatch-chip" style="background: var(--color-focus-rail)"></div><div class="ds-swatch-name">--color-focus-rail</div><div class="ds-swatch-role">Focus ring on rail</div></div>
+        </div>
+
+        <div class="ds-label" style="margin-top: 36px; margin-bottom: 16px">// SEMANTIC PAIRS</div>
+        <div class="ds-pair-grid">
+          <div class="ds-pair" style="background: var(--color-paper); color: var(--color-ink)">ink on paper — primary reading pair<span class="ds-mono">14.30:1 · Lc 94</span></div>
+          <div class="ds-pair" style="background: var(--color-paper); color: var(--color-ink-soft)">ink-soft on paper — labels and notes<span class="ds-mono">7.99:1 · Lc 82</span></div>
+          <div class="ds-pair" style="background: var(--color-paper); color: var(--color-ink-faint)">ink-faint on paper — metadata<span class="ds-mono">6.19:1 · Lc 76</span></div>
+          <div class="ds-pair" style="background: var(--color-rail); color: var(--color-cream)">cream on rail — navigation<span class="ds-mono">12.82:1 · Lc 92</span></div>
+          <div class="ds-pair" style="background: var(--color-rail); color: var(--color-cream-muted)">cream-muted on rail — inactive<span class="ds-mono">7.64:1 · Lc 61</span></div>
+          <div class="ds-pair" style="background: var(--color-accent); color: var(--color-on-accent)">on-accent on accent — primary action<span class="ds-mono">6.24:1 · Lc 83</span></div>
+          <div class="ds-pair" style="background: var(--color-sheet); color: var(--color-leaf)">leaf on sheet — Up trend<span class="ds-mono">7.70:1 · Lc 84</span></div>
+          <div class="ds-pair" style="background: var(--color-sheet); color: var(--color-crimson)">crimson on sheet — Down trend<span class="ds-mono">7.42:1 · Lc 82</span></div>
+          <div class="ds-pair" style="background: var(--color-error-bg); color: var(--color-crimson)">crimson on error-bg — alert<span class="ds-mono">6.23:1 · Lc 71</span></div>
+        </div>
+      </section>
+
+      <section class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-label">// TYPOGRAPHY</div>
+        <div class="ds-paper-stage">
+          <div class="ds-stage-stack">
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 600; line-height: 1; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums;">₹3,47,225</div>
+              <div class="ds-type-note">--font-display · --text-3xl · 600 · lining tabular numerals</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; line-height: 1.08; letter-spacing: -0.015em;">Daily sales</div>
+              <div class="ds-type-note">--font-display · --text-2xl · 600 · page title</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.15;">Friday Prep Briefing: 2026-12-18</div>
+              <div class="ds-type-note">--font-display · --text-xl · 600 · sheet title</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.2;">Top 5 products</div>
+              <div class="ds-type-note">--font-display · --text-lg · 600 · section heading</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.65; max-width: var(--measure-tight);">Ask about sales, products, or forecasts. Every answer lists the tools and dates it used. Body text holds a 68–72ch measure and a 1.65 line height for comfortable reading.</div>
+              <div class="ds-type-note">--font-sans · --text-base · 400 · body · --measure-tight</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 500; line-height: 1.5;">Total sales last Friday (2026-12-11): <strong style="font-weight: 600">₹4,59,500</strong> across 800 bills.</div>
+              <div class="ds-type-note">--font-sans · --text-sm · 500 / 600 · chat question and data</div>
+            </div>
+            <div class="ds-type-row">
+              <div style="font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.01em;">BILL-20261216-0410 · getSalesStats · 18 Dec 2026</div>
+              <div class="ds-type-note">--font-mono · --text-xs · 500 · identifiers, trace, dates</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-label">// SPACING &amp; RADIUS</div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-1 · 4px</span><span class="ds-space-bar" style="width: var(--space-1)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-2 · 8px</span><span class="ds-space-bar" style="width: var(--space-2)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-3 · 12px</span><span class="ds-space-bar" style="width: var(--space-3)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-4 · 16px</span><span class="ds-space-bar" style="width: var(--space-4)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-5 · 24px</span><span class="ds-space-bar" style="width: var(--space-5)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-6 · 36px</span><span class="ds-space-bar" style="width: var(--space-6)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-7 · 48px</span><span class="ds-space-bar" style="width: var(--space-7)"></span></div>
+        <div class="ds-space-row"><span class="ds-space-token">--space-8 · 64px</span><span class="ds-space-bar" style="width: var(--space-8)"></span></div>
+
+        <div class="ds-label" style="margin-top: 32px; margin-bottom: 16px">// RADIUS &amp; ELEVATION</div>
+        <div class="ds-radius-row">
+          <div class="ds-radius-sample" style="border-radius: var(--radius-xs)">xs · 2px</div>
+          <div class="ds-radius-sample" style="border-radius: var(--radius-sm)">sm · 4px</div>
+          <div class="ds-radius-sample" style="border-radius: var(--radius-md)">md · 6px</div>
+        </div>
+        <p style="margin-top: 16px; color: #71717a; font-size: 12px; line-height: 1.6;">Flat, border-led elevation. No box-shadow tokens exist. Depth comes from --color-paper → --color-sheet → --color-paper-deep, hairlines, and the 2px ink top rule on the briefing sheet.</p>
+      </section>
+
+      <section class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-label">// BUTTONS, FIELDS &amp; COMPONENTS</div>
+        <div class="ds-paper-stage">
+          <div class="ds-col">
+            <div class="ds-row">
+              <button type="button" class="btn primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.3.9 5.9 2.4L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
+                Generate briefing now
+              </button>
+              <button type="button" class="btn">Retry</button>
+              <button type="button" class="btn primary" disabled>Generate briefing now</button>
+            </div>
+
+            <div class="ds-row">
+              <label class="field">
+                <span class="field-label">Date</span>
+                <input class="date-input" type="date" value="2026-12-16" />
+              </label>
+              <span class="trend trend-up">Up</span>
+              <span class="trend trend-down">Down</span>
+              <span class="trend trend-flat">Flat</span>
+            </div>
+
+            <article class="briefing-sheet" style="max-width: 720px">
+              <p class="briefing-date">Friday, 18 December 2026</p>
+              <h2 class="briefing-title">Friday Prep Briefing: 2026-12-18</h2>
+              <p class="briefing-body">For Friday 2026-12-18, expect total sales of ₹4,41,761 and 781 bills. Prep Masala Chai, Paneer Tikka, and Chocolate Brownie first. Masala Chai and Mineral Water are trending down.</p>
+              <div class="proof">
+                <button type="button" class="disclosure" aria-expanded="false">
+                  <span>View underlying data</span>
+                  <span class="disclosure-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>
+                  </span>
+                </button>
+              </div>
+            </article>
+
+            <div class="evidence" style="max-width: 720px">
+              <p class="evidence-title">Evidence</p>
+              <ol class="evidence-list">
+                <li class="evidence-item">
+                  <span class="evidence-tool">getSalesStats</span>
+                  <span class="evidence-summary">2026-12-11..2026-12-11: sales 459500, bills 800, rows 25</span>
+                  <span class="evidence-args">from 2026-12-11 · to 2026-12-11</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="table-scroll" style="max-width: 720px">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="num">Expected qty</th>
+                    <th scope="col" class="num">Expected revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Masala Chai</td>
+                    <td>Beverages</td>
+                    <td class="num">103.8</td>
+                    <td class="num">₹4,135</td>
+                  </tr>
+                  <tr>
+                    <td>Paneer Tikka</td>
+                    <td>Starters</td>
+                    <td class="num">101</td>
+                    <td class="num">₹24,171</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section">
+        <div class="ds-corner tl"></div>
+        <div class="ds-corner tr"></div>
+        <div class="ds-label">// MOTION</div>
+        <div class="ds-motion-grid">
+          <div class="ds-motion-card"><strong>--dur-fast · 120ms</strong>Press feedback: buttons and starters scale to 0.98. Motion is opt-in under prefers-reduced-motion: no-preference.</div>
+          <div class="ds-motion-card"><strong>--dur-base · 160ms</strong>Color, border, and background transitions on controls, rows, nav items, and evidence states.</div>
+          <div class="ds-motion-card"><strong>--dur-panel · 240ms</strong>Disclosure chevron rotation and proof-panel entrance (fade + 6px rise). Exits are immediate.</div>
+          <div class="ds-motion-card"><strong>--dur-spin · 800ms</strong>Loading spinner rotation; the one continuous indicator kept active under reduced motion.</div>
+          <div class="ds-motion-card"><strong>--ease-out</strong>cubic-bezier(0.2, 0, 0, 1) for all state changes, panels, and press feedback.</div>
+          <div class="ds-motion-card"><strong>--ease-in-out</strong>cubic-bezier(0.4, 0, 0.2, 1) for skeleton pulse (1600ms) and thinking-dot pulse (1200ms), both suppressed under reduced motion.</div>
+        </div>
+      </section>
+
+      <footer class="ds-footer">BILLAI · SERVICE LEDGER · CMD PREVIEW</footer>
+    </div>
+  </body>
+</html>

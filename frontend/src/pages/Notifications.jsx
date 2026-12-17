@@ -1,71 +1,188 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import NotificationCard from "../components/NotificationCard.jsx";
+import Icon from "../components/Icon.jsx";
+
+function parseDate(dateStr) {
+  return new Date(`${dateStr}T12:00:00+05:30`);
+}
+
+function weekdayLabel(dateStr) {
+  const date = parseDate(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return date.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long" });
+}
+
+function shortDate(dateStr) {
+  const date = parseDate(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return date.toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function BriefingsSkeleton() {
+  return (
+    <div className="briefing-desk" aria-busy="true">
+      <p className="sr-only" role="status">Loading briefings</p>
+      <div className="briefing-index" aria-hidden="true">
+        <span className="skeleton skel-heading" />
+        <span className="skeleton skel-index-item" />
+      </div>
+      <div className="briefing-sheet" aria-hidden="true">
+        <span className="skeleton skel-sheet-date" />
+        <span className="skeleton skel-sheet-title" />
+        <span className="skeleton skel-line" />
+        <span className="skeleton skel-line" />
+        <span className="skeleton skel-line short" />
+        <span className="skeleton skel-sheet-proof" />
+      </div>
+    </div>
+  );
+}
+
+function GenerateButton({ generating, onClick }) {
+  return (
+    <button
+      type="button"
+      className="btn primary"
+      onClick={onClick}
+      disabled={generating}
+      aria-busy={generating || undefined}
+    >
+      {generating ? (
+        <span className="spinner" aria-hidden="true" />
+      ) : (
+        <Icon name="refresh" size={16} />
+      )}
+      Generate briefing now
+    </button>
+  );
+}
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await api.get("/api/notifications");
-      setNotifications(data.notifications || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [status, setStatus] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    async function fetchBriefings() {
+      try {
+        const data = await api.get("/api/notifications");
+        if (!active) return;
+        setNotifications(data.notifications || []);
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchBriefings();
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  function reload() {
+    setError("");
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   async function generateNow() {
     setGenerating(true);
     setError("");
+    setStatus("Generating briefing");
     try {
-      await api.post("/api/notifications/generate", {});
-      await load();
+      const res = await api.post("/api/notifications/generate", {});
+      const data = await api.get("/api/notifications");
+      setNotifications(data.notifications || []);
+      setSelectedDate(res?.notification?.targetDate ?? null);
+      setStatus("Briefing ready");
     } catch (err) {
       setError(err.message);
+      setStatus("");
     } finally {
       setGenerating(false);
     }
   }
 
+  const active =
+    notifications.find((n) => n.targetDate === selectedDate) || notifications[0] || null;
+  const canGenerate = !loading && notifications.length > 0;
+
   return (
-    <section>
-      <div className="page-head">
+    <section className="view" aria-labelledby="briefings-title">
+      <header className="view-head">
         <div>
-          <h2>Tomorrow&apos;s Briefing</h2>
-          <p className="muted">Nightly prep briefing generated from the last 4 same-weekday days.</p>
+          <h1 id="briefings-title" tabIndex={-1}>Briefings</h1>
+          <p className="view-sub">
+            Nightly prep briefings built from the last four same-weekday dates in your bills.
+          </p>
         </div>
-        <button type="button" className="btn primary" onClick={generateNow} disabled={generating}>
-          {generating ? "Generating…" : "Generate briefing now"}
-        </button>
-      </div>
+        {canGenerate && <GenerateButton generating={generating} onClick={generateNow} />}
+      </header>
+
+      <p className="sr-only" role="status">{status}</p>
 
       {error && (
-        <div className="error-banner">
-          {error}
-          <button type="button" className="btn" onClick={load}>Retry</button>
+        <div className="alert" role="alert">
+          <Icon name="alert" size={18} />
+          <p>{error}</p>
+          <button type="button" className="btn" onClick={reload}>
+            <Icon name="refresh" size={16} />
+            Retry
+          </button>
         </div>
       )}
 
       {loading ? (
-        <p className="muted">Loading…</p>
+        <BriefingsSkeleton />
       ) : notifications.length === 0 ? (
-        <p className="empty">No briefings yet — generate one.</p>
+        error ? null : (
+          <div className="empty-sheet">
+            <h2 className="empty-title">No briefings yet</h2>
+            <p className="empty-desc">
+              Generate tomorrow&apos;s prep briefing from the last four same-weekday dates in your bills.
+            </p>
+            <GenerateButton generating={generating} onClick={generateNow} />
+          </div>
+        )
       ) : (
-        <div className="stack">
-          {notifications.map((n) => (
-            <NotificationCard key={n.targetDate} notification={n} />
-          ))}
+        <div className="briefing-desk">
+          <aside className="briefing-index" aria-labelledby="on-file-title">
+            <div className="index-head">
+              <h2 className="index-heading" id="on-file-title">On file</h2>
+              <span className="index-count">{notifications.length}</span>
+            </div>
+            <ul className="index-list">
+              {notifications.map((n) => {
+                const selected = active?.targetDate === n.targetDate;
+                return (
+                  <li key={n.targetDate}>
+                    <button
+                      type="button"
+                      className={`index-item${selected ? " is-active" : ""}`}
+                      aria-current={selected ? "true" : undefined}
+                      onClick={() => setSelectedDate(n.targetDate)}
+                    >
+                      <span className="index-weekday">{weekdayLabel(n.targetDate)}</span>
+                      <span className="index-date">{shortDate(n.targetDate)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+          {active && <NotificationCard notification={active} />}
         </div>
       )}
     </section>
