@@ -7,11 +7,13 @@ import { errorHandler } from "./middleware/error.js";
 
 const app = express();
 
-const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim());
+const corsOrigin = (process.env.CORS_ORIGIN || "http://localhost:5173").trim();
+const corsOptions =
+  corsOrigin === "*"
+    ? { origin: "*" }
+    : { origin: corsOrigin.split(",").map((origin) => origin.trim().replace(/\/+$/, "")) };
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {

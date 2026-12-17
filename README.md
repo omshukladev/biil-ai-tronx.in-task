@@ -2,6 +2,8 @@
 
 **A fullstack AI analytics assistant for restaurant billing data.**
 
+**Live Demo:** https://frontend-steel-zeta-wpxc9mdvmy.vercel.app/
+
 BillAI turns a database of restaurant bills into three simple experiences:
 
 - **Dashboard** — daily sales, bill count, top products, and individual bills for any date.
